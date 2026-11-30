@@ -44,13 +44,3 @@ def fetch_page(url, timeout=10):
             "body" : None,
             "error" : str(error)
         }
-
-if __name__ == "__main__":
-    result = fetch_page("https://httpbin.org/status/404")
-
-    print("Status Code:", result["status_code"])
-    print("Is OK:", result["ok"])
-    print("Content Type:", result["content_type"])
-    print("Final URL:", result["final_url"])
-    print("Error:", result["error"])
-    print("Body:", result["body"][:200] if result["body"] else None)
