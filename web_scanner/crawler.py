@@ -43,11 +43,15 @@ def crawl_website(target_url, max_pages=50, max_depth=3, timeout=10, delay=1):
         visited_urls.add(current_url)
 
         page_data = fetch_page(current_url, timeout=timeout)
+        redirected_url = page_data["redirected_url"]
+        is_redirect = page_data["status_code"] in (301, 302, 303, 307, 308)
         
         page_result = {
             "url" : current_url,
             "final_url" : page_data["final_url"],
             "status_code" : page_data["status_code"],
+            "redirected_url" : redirected_url,
+            "is_redirected" : is_redirect,
             "title" : None,
             "links" : [],
             "forms" : [],
@@ -55,6 +59,23 @@ def crawl_website(target_url, max_pages=50, max_depth=3, timeout=10, delay=1):
             "error" : page_data["error"]
         }
         crawl_results["pages"].append(page_result)
+
+        # Handle HTTP redirects
+        if is_redirect:
+            absolute_redirect_url = resolve_url(redirected_url, current_url)
+            if absolute_redirect_url is None:
+                continue
+            if not is_internal_url(absolute_redirect_url, target_url):
+                continue
+            discovered_urls.add(absolute_redirect_url)
+            if current_depth < max_depth:
+                if (
+                    absolute_redirect_url not in visited_urls
+                    and absolute_redirect_url not in queued_urls
+                ):
+                    queue.append((absolute_redirect_url, current_depth+1))
+                    queued_urls.add(absolute_redirect_url)
+            continue
 
         if not page_data["ok"] or not page_data["body"]:
             continue
@@ -91,30 +112,3 @@ def crawl_website(target_url, max_pages=50, max_depth=3, timeout=10, delay=1):
     
     crawl_results["discovered_urls"] = sorted(discovered_urls)
     return crawl_results
-
-
-
-
-if __name__ == "__main__":
-
-    results = crawl_website(
-        "https://example.com/",
-        max_pages=5,
-        max_depth=2,
-        timeout=10,
-        delay=1
-    )
-
-    print("\nCrawled Pages:")
-
-    for page in results["pages"]:
-        print(
-            page["url"],
-            "| Status:",
-            page["status_code"],
-            "| Title:",
-            page["title"]
-        )
-
-    print("\nTotal Pages:", len(results["pages"]))
-    print("Total Discovered URLs:", len(results["discovered_urls"]))
