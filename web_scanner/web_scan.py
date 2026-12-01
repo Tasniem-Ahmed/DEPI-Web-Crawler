@@ -28,38 +28,3 @@ def run_web_scan(target_url, max_pages=50, max_depth=3, timeout=10, delay=1, wor
         }
     }
     return scan_results
-
-
-
-if __name__ == "__main__":
-
-    results = run_web_scan(
-        target_url="https://httpbin.org/",
-        max_pages=3,
-        max_depth=2,
-        timeout=10,
-        delay=0,
-        wordlist=[
-            "html",
-            "json",
-            "status/404"
-        ]
-    )
-
-    print("\n========== WEB SCAN SUMMARY ==========")
-
-    print("Target:", results["target_url"])
-    print("Pages Crawled:", results["summary"]["pages_crawled"])
-    print("URLs Discovered:", results["summary"]["urls_discovered"])
-    print("Directories Tested:", results["summary"]["directories_tested"])
-
-    print("\n========== DIRECTORY RESULTS ==========")
-
-    for directory in results["directory_discovery"]["results"]:
-        print(
-            directory["path"],
-            "| Status:",
-            directory["status_code"],
-            "| Found:",
-            directory["found"]
-        )

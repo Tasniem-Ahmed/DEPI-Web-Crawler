@@ -61,32 +61,3 @@ def discover_directories(target_url, wordlist=None, timeout=10, delay=1):
         }
         discovered_paths.append(path_result)
     return discovered_paths
-
-
-
-if __name__ == "__main__":
-
-    results = discover_directories(
-        "https://httpbin.org/",
-        wordlist=[
-            "html",
-            "json",
-            "status/404",
-            "anything/admin",
-            "html"
-        ],
-        timeout=10,
-        delay=1
-    )
-
-    print("\nDirectory Discovery Results:")
-
-    for result in results:
-        print(
-            "Path:", result["path"],
-            "| Status:", result["status_code"],
-            "| Found:", result["found"],
-            "| Error:", result["error"]
-        )
-
-    print("\nTotal Tested:", len(results))
