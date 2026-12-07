@@ -2,11 +2,11 @@
 
 ## Overview
 
-This module is part of the DEPI Automated Vulnerability Scanner project.
+This module is part of the **DEPI Automated Vulnerability Scanner** graduation project.
 
-It is responsible for discovering internal web pages, extracting useful web resources, and testing paths using a predefined or custom wordlist.
+It is responsible for discovering internal web pages, collecting useful web resources, and performing basic directory and path discovery using a predefined or custom wordlist.
 
-The module provides structured results that can be consumed by the backend and other project components.
+The module provides structured scan results that can be consumed by the backend and other project components during the web security assessment process.
 
 ## Features
 
@@ -14,29 +14,28 @@ The module provides structured results that can be consumed by the backend and o
 - Crawl internal pages within the target website.
 - Respect configurable maximum page count and crawling depth.
 - Normalize URLs and remove fragments and duplicate URLs.
-- Identify and handle HTTP redirects.
-- Follow internal redirects while ignoring external redirects.
+- Detect HTTP redirects and restrict crawling to the target scope.
 - Extract page titles and internal links.
 - Extract HTML forms and their input fields.
 - Extract external JavaScript file references.
-- Discover directories and paths using a wordlist.
+- Discover directories and paths using a predefined or custom wordlist.
 - Collect HTTP status codes and request errors.
 - Return structured Python dictionaries suitable for JSON serialization.
 
 ## Project Structure
 
 ```text
-web_scanner/
-├── __init__.py
-├── request_handler.py
-├── parser.py
-├── url_utils.py
-├── crawler.py
-├── directory_discovery.py
-└── web_scan.py
-
-requirements.txt
-README.md
+DEPI-Web-Crawler/
+├── web_scanner/
+│   ├── __init__.py
+│   ├── request_handler.py
+│   ├── parser.py
+│   ├── url_utils.py
+│   ├── crawler.py
+│   ├── directory_discovery.py
+│   └── web_scan.py
+├── requirements.txt
+└── README.md
 ```
 
 ## Requirements
@@ -47,12 +46,12 @@ README.md
 
 ## Installation
 
-Clone or download the project repository.
+Clone or download the repository.
 
 Navigate to the project root directory:
 
 ```bash
-cd DEPI-Vulnerability-Scanner
+cd DEPI-Web-Crawler
 ```
 
 Create a virtual environment:
@@ -61,7 +60,7 @@ Create a virtual environment:
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activate the virtual environment on Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -75,19 +74,7 @@ pip install -r requirements.txt
 
 ## Running the Module
 
-Run the integrated web scan from the project root:
-
-```bash
-python -m web_scanner.web_scan
-```
-
-This runs the crawler and directory discovery using the example configuration in `web_scan.py`.
-
-## Using the Module in Python
-
-The main integration function is `run_web_scan()`.
-
-Example:
+The module provides an integrated web scan function that combines crawling and directory discovery.
 
 ```python
 from web_scanner.web_scan import run_web_scan
@@ -102,6 +89,20 @@ results = run_web_scan(
     run_directory_discovery=True
 )
 ```
+
+To run the module directly from the project root:
+
+```bash
+python -m web_scanner.web_scan
+```
+
+This command runs the example configuration if the module includes a main execution block.
+
+## Main Function
+
+The main integration function is:
+
+`run_web_scan()`
 
 ### Function Parameters
 
@@ -119,7 +120,7 @@ When `wordlist` is not provided, the module uses its default wordlist.
 
 ## Output Structure
 
-`run_web_scan()` returns a dictionary containing three main sections:
+The `run_web_scan()` function returns a dictionary containing the target information, crawler results, directory discovery results, and a summary.
 
 ```python
 {
@@ -151,9 +152,9 @@ Each page result contains:
 | Field | Description |
 |---|---|
 | `url` | Requested page URL |
-| `final_url` | URL that received the HTTP response |
+| `final_url` | URL associated with the HTTP response |
 | `status_code` | HTTP response status code |
-| `redirected_url` | Redirect destination from the Location header |
+| `redirected_url` | Redirect destination from the Location header, if present |
 | `is_redirected` | Indicates whether the response is a redirect |
 | `title` | Extracted page title |
 | `links` | Discovered internal links |
@@ -170,16 +171,16 @@ Each tested path contains:
 | `path` | Wordlist entry |
 | `url` | Full URL tested |
 | `status_code` | HTTP response status code |
-| `found` | True when a response status exists and is not 404 |
+| `found` | Initial indicator based on the HTTP response status |
 | `error` | Request error, if any |
 
-**Note:** `found` is an initial indicator, not definitive proof that a resource exists. Some websites return soft 404 responses or status codes such as 403 for protected resources.
+**Note:** The `found` field is an initial indicator, not definitive proof that a resource exists. Some websites return soft 404 responses or status codes such as 403 for protected resources.
 
 ## Module Responsibilities and Limitations
 
 This module is responsible for web crawling and directory discovery.
 
-It does not currently perform:
+It currently does not perform:
 
 - SQL Injection testing.
 - Cross-Site Scripting (XSS) testing.
@@ -189,7 +190,12 @@ It does not currently perform:
 
 These responsibilities belong to other project components.
 
-The crawler extracts information that can be used by the vulnerability testing module, such as links, forms, input fields, and JavaScript references.
+The crawler collects information that can support further vulnerability assessment, including:
+
+- Internal URLs and page structure.
+- HTML forms and input fields.
+- JavaScript file references.
+- Potentially accessible directories and paths.
 
 ## Security and Usage Notes
 
@@ -202,7 +208,7 @@ The crawler extracts information that can be used by the vulnerability testing m
 
 ## Integration
 
-Import the main function into the backend:
+The backend can import the main scanning function:
 
 ```python
 from web_scanner.web_scan import run_web_scan
@@ -210,6 +216,14 @@ from web_scanner.web_scan import run_web_scan
 results = run_web_scan("https://example.com")
 ```
 
-The backend can consume the returned dictionary and pass the collected information to the appropriate project components.
+The returned data can be consumed by the backend and passed to the appropriate project components.
 
-The returned data is structured as Python dictionaries and lists and can be serialized into JSON when needed.
+The results are structured as Python dictionaries and lists and can be serialized into JSON when required.
+
+## Project Context
+
+This module was developed as part of the DEPI graduation project:
+
+**Automated Vulnerability Scanner for Web & Network Assets**
+
+The Web Crawling module focuses on web asset discovery and information collection to support the overall security assessment workflow.
